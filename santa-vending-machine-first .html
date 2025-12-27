@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Dispensary — Holiday Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1a1a1a;
+            --border-primary: #2a2a2a;
+            --border-accent: #3a3a3a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --text-tertiary: #707070;
+            --accent-primary: #ffffff;
+            --accent-secondary: #c0c0c0;
+            --accent-danger: #ff3333;
+            --accent-success: #00ff88;
+            --accent-warning: #ffaa00;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Subtle Grid Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--border-primary) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-primary) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.3;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Ambient Light Effect */
+        .ambient-light {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            animation: ambientMove 20s ease-in-out infinite;
+        }
+
+        @keyframes ambientMove {
+            0%, 100% { transform: translate(-20%, -20%); }
+            50% { transform: translate(20%, 20%); }
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            max-width: 1400px;
+            position: relative;
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* ============ VENDING MACHINE ============ */
+        .vending-unit {
+            width: 480px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 2px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .unit-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .unit-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .unit-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent-success);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-success);
+            border-radius: 50%;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .unit-status.error {
+            color: var(--accent-danger);
+        }
+
+        .unit-status.error .status-dot {
+            background: var(--accent-danger);
+        }
+
+        /* Display Area */
+        .display-area {
+            height: 400px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 30%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            height: 100%;
+            background: var(--border-primary);
+        }
+
+        .product-slot {
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 16px;
+        }
+
+        .product-slot:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .product-slot.selected {
+            background: var(--bg-tertiary);
+            outline: 1px solid var(--accent-primary);
+            outline-offset: -1px;
+        }
+
+        .product-emoji {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            filter: grayscale(0.3);
+            transition: filter 0.3s ease;
+        }
+
+        .product-slot:hover .product-emoji {
+            filter: grayscale(0);
+        }
+
+        .product-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            padding: 32px;
+            background: var(--bg-secondary);
+        }
+
+        .terminal-screen {
+            background: #000;
+            border: 1px solid var(--border-accent);
+            border-radius: 2px;
+            padding: 20px;
+            min-height: 80px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--accent-success);
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .terminal-screen.error {
+            color: var(--accent-danger);
+        }
+
+        .terminal-screen.success {
+            color: var(--accent-primary);
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: var(--accent-success);
+            margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .credit-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 2px;
+        }
+
+        .credit-info {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .credit-value {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .insert-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--border-accent);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .insert-btn:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .key {
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-accent);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .key:hover {
+            background: var(--bg-primary);
+            border-color: var(--accent-secondary);
+        }
+
+        .key:active {
+            transform: scale(0.98);
+        }
+
+        .dispense-key {
+            grid-column: span 3;
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border-color: var(--accent-primary);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .dispense-key:hover:not(:disabled) {
+            background: var(--accent-secondary);
+        }
+
+        .dispense-key:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-tertiary);
+            border-color: var(--border-accent);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .output-tray {
+            height: 80px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            position: relative;
+        }
+
+        .output-tray::before {
+            content: 'OUTPUT TRAY';
+            position: absolute;
+            font-size: 0.6rem;
+            color: var(--text-tertiary);
+            letter-spacing: 2px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .dispensed-item {
+            animation: itemDrop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes itemDrop {
+            0% { transform: translateY(-200px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ============ STATS PANEL ============ */
+        .stats-panel {
+            width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 2px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-header {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 16px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--accent-primary);
+            margin-bottom: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .mini-stat {
+            text-align: center;
+            padding: 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 2px;
+        }
+
+        .mini-stat-value {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .mini-stat-label {
+            font-size: 0.65rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-top: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+        }
+
+        .progress-track {
+            height: 4px;
+            background: var(--bg-primary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-success) 0%, var(--accent-warning) 50%, var(--accent-danger) 100%);
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* History */
+        .history-card {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-card::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-card::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        .history-card::-webkit-scrollbar-thumb {
+            background: var(--border-accent);
+            border-radius: 2px;
+        }
+
+        .history-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-primary);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-tertiary);
+            margin-bottom: 4px;
+        }
+
+        .history-item.banned {
+            color: var(--accent-danger);
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: 1px solid var(--accent-danger);
+            color: var(--accent-danger);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .reset-btn.visible {
+            display: block;
+        }
+
+        .reset-btn:hover {
+            background: var(--accent-danger);
+            color: var(--bg-primary);
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-accent);
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 100;
+            font-size: 1.2rem;
+        }
+
+        .sound-toggle:hover {
+                    /* Instructions Panel */
+                    .instructions {
+                        position: fixed;
+                        bottom: 24px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: var(--bg-secondary);
+                        border: 1px solid var(--border-accent);
+                        padding: 16px 24px;
+                        border-radius: 2px;
+                        font-size: 0.7rem;
+                        color: var(--text-secondary);
+                        display: flex;
+                        gap: 20px;
+                        z-index: 50;
+                        backdrop-filter: blur(10px);
+                    }
+
+                    .instruction-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                    }
+
+                    .instruction-key {
+                        background: var(--bg-tertiary);
+                        border: 1px solid var(--border-accent);
+                        padding: 4px 10px;
+                        border-radius: 2px;
+                        font-family: 'JetBrains Mono', monospace;
+                        font-size: 0.65rem;
+                        color: var(--text-primary);
+                        min-width: 24px;
+                        text-align: center;
+                    }
+
+                    .instruction-text {
+                        color: var(--text-tertiary);
+                        font-size: 0.7rem;
+                    }
+
+            border-color: var(--accent-primary);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-accent);
+            padding: 16px 24px;
+            border-radius: 2px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            z-index: 1000;
+            animation: toastSlide 0.3s ease;
+            display: none;
+        }
+
+        .toast.visible {
+            display: block;
+        }
+
+        @keyframes toastSlide {
+            from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        /* Banned State */
+        .banned .vending-unit {
+            border-color: var(--accent-danger);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .banned .terminal-screen {
+            border-color: var(--accent-danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .vending-unit, .stats-panel {
+                width: 100%;
+                max-width: 480px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-light" style="top: 10%; left: 10%;"></div>
+    <div class="ambient-light" style="bottom: 10%; right: 10%;"></div>
+
+    <div class="sound-toggle" id="soundToggle">🔊</div>
+
+    <div class="container" id="mainContainer">
+        <!-- Vending Machine -->
+        <div class="vending-unit">
+            <div class="unit-header">
+                <div class="unit-title">Gift Dispensary</div>
+                <div class="unit-status" id="unitStatus">
+                    <span class="status-dot"></span>
+                    <span id="statusText">ONLINE</span>
+                </div>
+                <div class="instructions">
+                    <div class="instruction-item">
+                        <span class="instruction-key">Enter</span>
+                        <span class="instruction-text">Insert Credit</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="instruction-key">A-C</span>
+                        <span class="instruction-key">0-4</span>
+                        <span class="instruction-text">Select Product</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="instruction-key">Space</span>
+                        <span class="instruction-text">Dispense</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="instruction-key">Esc</span>
+                        <span class="instruction-text">Clear</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="display-area">
+                <div class="product-grid" id="productGrid">
+                    <!-- Products will be generated by JS -->
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="terminal-screen" id="terminal">
+                    <span>&gt; System initialized</span><br>
+                    <span>&gt; Ready for input</span><br>
+                    <span>&gt; Insert credit to begin<span class="terminal-cursor"></span></span>
+                </div>
+
+                <div class="credit-bar">
+                    <span class="credit-info">CREDITS: <span class="credit-value" id="credits">0</span></span>
+                    <button class="insert-btn" id="insertBtn">Insert Credit</button>
+                </div>
+
+                <div class="keypad-grid">
+                    <button class="key" data-key="A">A</button>
+                    <button class="key" data-key="B">B</button>
+                    <button class="key" data-key="C">C</button>
+                    <button class="key" data-key="1">1</button>
+                    <button class="key" data-key="2">2</button>
+                    <button class="key" data-key="3">3</button>
+                    <button class="key" data-key="4">4</button>
+                    <button class="key" data-key="CLR">CLR</button>
+                    <button class="key" data-key="0">0</button>
+                    <button class="key dispense-key" id="dispenseBtn" disabled>DISPENSE</button>
+                </div>
+            </div>
+
+            <div class="output-tray" id="outputTray"></div>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-header">Session Overview</div>
+                <div class="stats-grid">
+                    <div class="mini-stat">
+                        <div class="mini-stat-value" id="giftCount">0</div>
+                        <div class="mini-stat-label">Dispensed</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-value" id="creditSpent">0</div>
+                        <div class="mini-stat-label">Credits Used</div>
+                    </div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span>Usage Threshold</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card history-card">
+                <div class="stat-header">Transaction Log</div>
+                <div id="historyList">
+                    <div class="history-item">
+                        <div class="history-time">[SYSTEM]</div>
+                        System initialized. Awaiting input.
+                    </div>
+                </div>
+            </div>
+
+            <button class="reset-btn" id="resetBtn">Reset System</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============ CONFIGURATION ============
+        const PRODUCTS = [
+            { code: 'A1', emoji: '🎮', name: 'Gaming Console' },
+            { code: 'A2', emoji: '🧸', name: 'Teddy Bear' },
+            { code: 'A3', emoji: '🎸', name: 'Electric Guitar' },
+            { code: 'A4', emoji: '📱', name: 'Smartphone' },
+            { code: 'B1', emoji: '🎨', name: 'Art Supplies' },
+            { code: 'B2', emoji: '🚀', name: 'Rocket Ship' },
+            { code: 'B3', emoji: '🎁', name: 'Mystery Box' },
+            { code: 'B4', emoji: '🎧', name: 'Headphones' },
+            { code: 'C1', emoji: '📚', name: 'Book Set' },
+            { code: 'C2', emoji: '🎪', name: 'Event Tickets' },
+            { code: 'C3', emoji: '🏀', name: 'Basketball' },
+            { code: 'C4', emoji: '🎹', name: 'Keyboard' },
+        ];
+
+        const GIFTS = [
+            // Developer Gifts
+            "💼 A job offer! JK, it's unpaid internship with 'great exposure'!",
+            "🐛 A production bug at 5:59 PM Friday. Merry Debugging!",
+            "☕ Infinite coffee but it's always cold when you remember.",
+            "💻 Stack Overflow is down. Good luck, soldier.",
+            "🔥 Your code works first try! (You wake up, it was a dream)",
+            "📧 '1,247 unread Slack messages' - Enjoy bestie!",
+            "🎯 A 'quick fix' ticket that takes 3 sprints.",
+            "🖥️ A 4K monitor! Your laptop outputs 720p tho.",
+            "⌨️ Mechanical keyboard but every key is Enter.",
+            "📝 A LinkedIn recruiter DM... for a junior role. 💀",
+            "🔧 'It works on my machine' - certified excuse pass.",
+            
+            // Gen Z / Relatable
+            "🚬 A pack of Marlboro Reds. Stress relief incoming...",
+            "🍺 A 6-pack of beer. For the debugging sessions.",
+            "🥃 Whiskey because standup was 45 mins again.",
+            "🍷 Wine... that 'quick sync' was 2 hours.",
+            "💀 Your sleep schedule. Wait, you had one?",
+            "🛋️ Permission to mass cancel plans. Self-care!",
+            "💸 Student loan forgiveness! LMAOOO jk pay up.",
+            "🏠 Affordable housing in 2025. Good one, Santa.",
+            "📱 Screen time: 14 hours. No judgement here.",
+            "🎧 Lo-fi beats to mass refactor code to.",
+            "🍕 Your Uber Eats getting cold at the door. Again.",
+            
+            // Brainrot 2025
+            "🗿 You're lowkey skibidi. Ohio level rizz fr fr.",
+            "🔄 UNO REVERSE! Now YOU owe the machine a gift.",
+            
+            // Classic
+            "🧦 A single sock. Its soulmate is in the backrooms.",
+            "📦 Empty Amazon box. The cardboard IS the gift.",
+            "🥦 Broccoli. Touch grass? Nah, eat it.",
+            "🔋 Batteries not included. Neither is serotonin.",
+            "☕ A mug: 'I'm not lazy, I'm on energy saving mode'",
+            "🎈 Pre-deflated balloon, like your motivation.",
+            "💾 1.44MB floppy disk of 'it worked on my machine'.",
+        ];
+
+        const MAX_GIFTS = 10;
+
+        // ============ STATE ============
+        let state = {
+            credits: 0,
+            selectedCode: '',
+            giftsDispensed: 0,
+            creditsSpent: 0,
+            isBanned: false,
+            soundEnabled: true,
+            history: []
+        };
+
+        // ============ DOM ELEMENTS ============
+        const elements = {
+            productGrid: document.getElementById('productGrid'),
+            terminal: document.getElementById('terminal'),
+            credits: document.getElementById('credits'),
+            insertBtn: document.getElementById('insertBtn'),
+            dispenseBtn: document.getElementById('dispenseBtn'),
+            outputTray: document.getElementById('outputTray'),
+            giftCount: document.getElementById('giftCount'),
+            creditSpent: document.getElementById('creditSpent'),
+            progressFill: document.getElementById('progressFill'),
+            progressPercent: document.getElementById('progressPercent'),
+            historyList: document.getElementById('historyList'),
+            resetBtn: document.getElementById('resetBtn'),
+            soundToggle: document.getElementById('soundToggle'),
+            unitStatus: document.getElementById('unitStatus'),
+            statusText: document.getElementById('statusText'),
+            mainContainer: document.getElementById('mainContainer'),
+            toast: document.getElementById('toast')
+        };
+
+        // ============ AUDIO ============
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(freq, duration, type = 'sine') {
+            if (!state.soundEnabled) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = freq;
+            osc.type = type;
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // ============ UTILITY ============
+        function getRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function updateTerminal(text, type = 'normal') {
+            elements.terminal.className = 'terminal-screen ' + type;
+            elements.terminal.innerHTML = text.split('\n').map(line => 
+                `<span>&gt; ${line}</span>`
+            ).join('<br>') + '<span class="terminal-cursor"></span>';
+        }
+
+        function addToHistory(message, isBanned = false) {
+            const time = new Date().toLocaleTimeString();
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item' + (isBanned ? ' banned' : '');
+            historyItem.innerHTML = `
+                <div class="history-time">[${time}]</div>
+                ${message}
+            `;
+            elements.historyList.insertBefore(historyItem, elements.historyList.firstChild);
+            
+            if (elements.historyList.children.length > 20) {
+                elements.historyList.lastChild.remove();
+            }
+        }
+
+        function showToast(message) {
+            elements.toast.textContent = message;
+            elements.toast.classList.add('visible');
+            setTimeout(() => elements.toast.classList.remove('visible'), 2000);
+        }
+
+        function updateStats() {
+            elements.credits.textContent = state.credits;
+            elements.giftCount.textContent = state.giftsDispensed;
+            elements.creditSpent.textContent = state.creditsSpent;
+            
+            const progress = (state.giftsDispensed / MAX_GIFTS) * 100;
+            elements.progressFill.style.width = progress + '%';
+            elements.progressPercent.textContent = Math.round(progress) + '%';
+        }
+
+        // ============ INIT PRODUCTS ============
+        function initProducts() {
+            PRODUCTS.forEach(product => {
+                const slot = document.createElement('div');
+                slot.className = 'product-slot';
+                slot.dataset.code = product.code;
+                slot.innerHTML = `
+                    <div class="product-emoji">${product.emoji}</div>
+                    <div class="product-code">${product.code}</div>
+                `;
+                slot.addEventListener('click', () => selectProduct(product.code));
+                elements.productGrid.appendChild(slot);
+            });
+        }
+
+        // ============ ACTIONS ============
+        function insertCredit() {
+            if (state.isBanned) return;
+            
+            state.credits++;
+            playSound(1200, 0.1);
+            updateStats();
+            updateTerminal('Credit inserted\nSelect product code');
+            addToHistory('Credit inserted (+1)');
+        }
+
+        function selectProduct(code) {
+            if (state.isBanned || state.credits === 0) {
+                updateTerminal('Insert credit first', 'error');
+                playSound(200, 0.2, 'sawtooth');
+                return;
+            }
+
+            state.selectedCode = code;
+            playSound(800, 0.05, 'square');
+            
+            document.querySelectorAll('.product-slot').forEach(slot => {
+                slot.classList.toggle('selected', slot.dataset.code === code);
+            });
+            
+            updateTerminal(`Selected: ${code}\nPress DISPENSE to continue`);
+            elements.dispenseBtn.disabled = false;
+        }
+
+        function pressKey(key) {
+            if (state.isBanned) return;
+            
+            if (key === 'CLR') {
+                state.selectedCode = '';
+                document.querySelectorAll('.product-slot').forEach(s => s.classList.remove('selected'));
+                updateTerminal('Selection cleared\nSelect product code');
+                elements.dispenseBtn.disabled = true;
+                playSound(600, 0.05);
+                return;
+            }
+
+            if (state.credits === 0) {
+                updateTerminal('Insert credit first', 'error');
+                playSound(200, 0.2, 'sawtooth');
+                return;
+            }
+
+            if (state.selectedCode.length < 2) {
+                state.selectedCode += key;
+                playSound(800, 0.05, 'square');
+                updateTerminal(`Input: ${state.selectedCode}\n${state.selectedCode.length === 2 ? 'Press DISPENSE' : 'Continue input'}`);
+                
+                if (state.selectedCode.length === 2) {
+                    const slot = document.querySelector(`[data-code="${state.selectedCode}"]`);
+                    if (slot) {
+                        document.querySelectorAll('.product-slot').forEach(s => s.classList.remove('selected'));
+                        slot.classList.add('selected');
+                        elements.dispenseBtn.disabled = false;
+                    } else {
+                        updateTerminal('Invalid code', 'error');
+                        state.selectedCode = '';
+                    }
+                }
+            }
+        }
+
+        function dispense() {
+            if (state.isBanned || state.credits === 0 || state.selectedCode.length !== 2) return;
+
+            elements.dispenseBtn.disabled = true;
+            state.credits--;
+            state.creditsSpent++;
+            
+            updateTerminal('Processing...\nValidating selection');
+            
+            setTimeout(() => {
+                const gift = getRandom(GIFTS);
+                const emoji = gift.split(' ')[0];
+                
+                state.giftsDispensed++;
+                updateStats();
+                
+                elements.outputTray.innerHTML = `<div class="dispensed-item">${emoji}</div>`;
+                updateTerminal(gift, 'success');
+                addToHistory(`Gift #${state.giftsDispensed}: ${gift.substring(0, 50)}...`);
+                
+                playSound(400, 0.2);
+                setTimeout(() => playSound(800, 0.2), 200);
+                
+                state.selectedCode = '';
+                document.querySelectorAll('.product-slot').forEach(s => s.classList.remove('selected'));
+                
+                if (state.giftsDispensed >= MAX_GIFTS) {
+                    setTimeout(banUser, 1000);
+                } else if (state.giftsDispensed >= MAX_GIFTS * 0.7) {
+                    showToast('⚠️ Approaching usage threshold');
+                }
+                
+            }, 1000);
+        }
+
+        function banUser() {
+            state.isBanned = true;
+            elements.mainContainer.classList.add('banned');
+            elements.unitStatus.classList.add('error');
+            elements.statusText.textContent = 'BANNED';
+            elements.resetBtn.classList.add('visible');
+            
+            updateTerminal('ACCESS DENIED\nUsage threshold exceeded\nSystem locked', 'error');
+            elements.outputTray.innerHTML = '<div class="dispensed-item">⚫</div>';
+            addToHistory('⚫ System banned - Threshold exceeded', true);
+            
+            playSound(200, 0.3, 'sawtooth');
+            setTimeout(() => playSound(150, 0.3, 'sawtooth'), 200);
+        }
+
+        function reset() {
+            state = {
+                credits: 0,
+                selectedCode: '',
+                giftsDispensed: 0,
+                creditsSpent: 0,
+                isBanned: false,
+                soundEnabled: state.soundEnabled,
+                history: []
+            };
+            
+            elements.mainContainer.classList.remove('banned');
+            elements.unitStatus.classList.remove('error');
+            elements.statusText.textContent = 'ONLINE';
+            elements.resetBtn.classList.remove('visible');
+            elements.outputTray.innerHTML = '';
+            
+            document.querySelectorAll('.product-slot').forEach(s => s.classList.remove('selected'));
+            
+            updateTerminal('System reset\nReady for input\nInsert credit to begin');
+            updateStats();
+            addToHistory('System reset - Session cleared');
+            
+            playSound(1000, 0.2);
+        }
+
+        // ============ EVENT LISTENERS ============
+        elements.insertBtn.addEventListener('click', insertCredit);
+        elements.dispenseBtn.addEventListener('click', dispense);
+        elements.resetBtn.addEventListener('click', reset);
+        
+        elements.soundToggle.addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            elements.soundToggle.textContent = state.soundEnabled ? '🔊' : '🔇';
+        });
+
+        document.querySelectorAll('.key:not(.dispense-key)').forEach(key => {
+            key.addEventListener('click', () => pressKey(key.dataset.key));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ') {
+                e.preventDefault();
+                if (state.isBanned) reset();
+                else dispense();
+            } else if (e.key === 'Enter') {
+                insertCredit();
+            } else if (['a', 'A', 'b', 'B', 'c', 'C', '0', '1', '2', '3', '4'].includes(e.key)) {
+                pressKey(e.key.toUpperCase());
+            } else if (e.key === 'Escape') {
+                pressKey('CLR');
+            }
+        });
+
+        document.addEventListener('click', () => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }, { once: true });
+
+        // ============ INIT ============
+        initProducts();
+    </script>
+</body>
+</html>
